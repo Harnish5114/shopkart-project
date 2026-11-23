@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Product Details - Shopkart</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="products.js" defer></script>
+</head>
+
+<body>
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <header>
+
+        <h1>Shopkart</h1>
+
+        <div class="navigation">
+
+            <div class="searchbox">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search for product">
+
+                <button id="searchbtn">🔍</button>
+
+            </div>
+
+            <a href="index.html">Home</a>
+
+            <a href="Myorder.html">My Order</a>
+
+            <a href="Account.html">Account</a>
+
+            <a href="cart.html">🛒 Cart</a>
+
+            <a href="signup.html">Signup</a>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         PRODUCT DETAILS
+    ========================== -->
+
+    <main class="product-detail">
+
+        <!-- Product Image -->
+
+        <div class="product-detail-image">
+
+            <img
+                id="productImage"
+                src=""
+                alt="Product">
+
+        </div>
+
+
+        <!-- Product Information -->
+
+        <div class="product-detail-info">
+
+            <h2 id="productName"></h2>
+
+
+            <!-- Price -->
+
+            <div class="price-section">
+
+                <h2 id="productPrice"></h2>
+
+                <p id="originalPrice"></p>
+
+                <span id="discount"></span>
+
+            </div>
+
+
+            <!-- Rating -->
+
+            <p id="productRating"></p>
+
+
+            <!-- Features -->
+
+            <h3>Product Details</h3>
+
+            <ul id="productFeatures">
+                <!-- JavaScript will add features -->
+            </ul>
+
+
+            <!-- Description -->
+
+            <h3>Description</h3>
+
+            <p id="productDescription"></p>
+
+
+            <!-- Buttons -->
+
+            <div class="product-buttons">
+
+                <button id="addToCart">
+                    Add to Cart
+                </button>
+
+                <button id="buyNow">
+                    Buy Now
+                </button>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

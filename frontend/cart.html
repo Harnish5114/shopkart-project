@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+```
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Cart - Shopkart</title>
+
+<link rel="stylesheet" href="style.css">
+```
+
+</head>
+
+<body>
+
+```
+<header>
+
+    <h1>Shopkart</h1>
+
+    <div class="navigation">
+
+        <div class="searchbox">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search for product"
+            >
+
+            <button id="searchbtn">🔍</button>
+
+        </div>
+
+        <a href="index.html">Home</a>
+
+        <a href="Myorder.html">My Order</a>
+
+        <a href="Account.html">Account</a>
+
+        <a href="cart.html">🛒 Cart</a>
+
+        <a href="signup.html">Signup</a>
+
+    </div>
+
+</header>
+
+
+<main class="cart-page">
+
+    <h2>My Cart</h2>
+
+
+    <!-- Cart products -->
+
+    <div id="cartContainer"></div>
+
+
+    <!-- Price Details -->
+
+    <div id="priceDetails" class="price-details">
+
+        <h2>PRICE DETAILS</h2>
+
+        <div class="price-row">
+
+            <span>Total Items</span>
+
+            <span id="totalItems">0</span>
+
+        </div>
+
+        <div class="price-row">
+
+            <span>Total Price</span>
+
+            <span>₹<span id="totalPrice">0</span></span>
+
+        </div>
+
+        <hr>
+
+        <div class="price-row total-row">
+
+            <span>Total Amount</span>
+
+            <span>₹<span id="totalAmount">0</span></span>
+
+        </div>
+
+        <button id="buyNowBtn" class="buy-now-btn">
+            Buy Now
+        </button>
+
+    </div>
+
+</main>
+
+
+<script src="cart.js"></script>
+```
+
+</body>
+
+</html>
