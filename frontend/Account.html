@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account | ShopKart</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="Account.css">
+    <script src="site-header.js" defer></script>
+    <script src="Feature.js" defer></script>
+    <script src="profile.js" defer></script>
+    <script src="Account.js" defer></script>
+</head>
+<body>
+    <header id="siteHeader"></header>
+
+    <div class="account-layout">
+        <aside class="account-header">
+            <div class="user-info">
+                <span id="accountUserAvatar" class="user-avatar"></span>
+                <span id="accountUserFirstName">Login</span>
+            </div>
+            <nav class="account-navigation" aria-label="Account options">
+                <button id="viewProfileBtn" type="button">View Profile</button>
+                <button id="editProfileBtn" type="button">Edit Profile</button>
+                <button id="changePasswordBtn" type="button">Change Password</button>
+                <button id="logoutBtn" type="button">Logout</button>
+            </nav>
+        </aside>
+
+        <main>
+            <div id="accountContent"></div>
+        </main>
+    </div>
+</body>
+</html>

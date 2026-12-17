@@ -41,13 +41,13 @@ async function loadCart() {
                 </div>
             `;
 
-            priceDetails.style.display = "none";
+            priceDetails.hidden = true;
 
             return;
         }
 
         // Show price details
-        priceDetails.style.display = "block";
+        priceDetails.hidden = false;
 
         let totalItems = 0;
         let totalPrice = 0;
@@ -138,7 +138,7 @@ async function loadCart() {
         const cartContainer = document.getElementById("cartContainer");
         const priceDetails = document.getElementById("priceDetails");
         cartContainer.textContent = error.message || "Unable to load your cart.";
-        priceDetails.style.display = "none";
+        priceDetails.hidden = true;
 
     }
 
@@ -148,6 +148,12 @@ async function loadCart() {
 // Load cart when page opens
 loadCart();
 
+const buyNowButton = document.getElementById("buyNowBtn");
+if (buyNowButton) {
+    buyNowButton.addEventListener("click", () => {
+        window.location.href = "checkout.html";
+    });
+}
 
 // =====================================
 // PLUS / MINUS QUANTITY

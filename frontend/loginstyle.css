@@ -1,285 +1,135 @@
-/* =========================
-   General Page
-   ========================= */
-
-* {
-    box-sizing: border-box;
-}
-
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-}
-
-.page {
-    min-height: 100vh;
-
     display: flex;
-    justify-content: center;
-    align-items: center;
-
-    background-color: #eef2ff;
+    min-height: 100vh;
+    flex-direction: column;
 }
 
+.page,
+.signpage {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    background: var(--color-page);
+}
 
-/* =========================
-   Login Box
-   ========================= */
+.loginbox,
+.pagebox {
+    width: min(100%, 460px);
+    padding: clamp(26px, 5vw, 44px);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
 
 .loginbox {
-    width: 450px;
-    padding: 45px 40px;
-
-    background-color: #ffffff;
-
-    border: 1px solid #dbe2f0;
-    border-radius: 15px;
-
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-
     text-align: center;
 }
 
-
-/* =========================
-   Heading
-   ========================= */
-
-.heading {
-    margin: 0 0 15px;
-
-    font-size: 36px;
-    color: #1e293b;
+.heading,
+.head {
+    margin: 0 0 12px;
+    color: var(--color-ink);
+    font-size: clamp(25px, 5vw, 32px);
+    line-height: 1.2;
 }
-
-
-/* =========================
-   Message
-   ========================= */
 
 .message {
-    margin: 0 0 35px;
-
-    font-size: 17px;
-    color: #64748b;
+    margin: 0 0 28px;
+    color: var(--color-muted);
 }
 
-
-/* =========================
-   Form
-   ========================= */
-
-#form {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    gap: 20px;
-}
-
-
-/* =========================
-   Input Box
-   ========================= */
-.inputbox {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.inputbox label {
-    width: 90px;
-    text-align: right;
-}
-
-.inputbox input {
-    width: 250px;
-    height: 40px;
-}
-
-
-
-
-
-/* Input when clicked */
-
-.inputbox input:focus {
-    border-color: #4f46e5;
-
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
-}
-
-
-/* =========================
-   Login Button
-   ========================= */
-
-.submitbutton {
-    margin-top: 10px;
-
-    padding: 11px 35px;
-
-    background-color: #4f46e5;
-    color: white;
-
-    border: none;
-    border-radius: 7px;
-
-    font-size: 16px;
-    font-weight: 600;
-
-    cursor: pointer;
-}
-
-
-/* Button hover */
-
-.submitbutton:hover {
-    background-color: #4338ca;
-}
-
-/* =========================
-   General
-   ========================= */
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-}
-
-
-/* =========================
-   Sign Up Page
-   ========================= */
-
-.signpage {
-    min-height: 100vh;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    background-color: #eef2ff;
-}
-
-
-/* =========================
-   Sign Up Box
-   ========================= */
-
-.pagebox {
-    width: 450px;
-    padding: 40px;
-
-    background-color: white;
-
-    border: 1px solid #dbe2f0;
-    border-radius: 15px;
-
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-}
-
-
-/* =========================
-   Form
-   ========================= */
-
+#form,
 #form1 {
-    display: flex;
-    flex-direction: column;
-
-    gap: 10px;
+    display: grid;
+    gap: 16px;
 }
 
-
-/* =========================
-   Heading
-   ========================= */
-
-.head {
-    margin: 0 0 20px;
-
-    text-align: center;
-
-    font-size: 30px;
-    color: #1e293b;
+.inputbox {
+    display: grid;
+    width: 100%;
+    gap: 7px;
+    text-align: left;
 }
 
-
-/* =========================
-   Labels
-   ========================= */
-
+.inputbox label,
 #form1 label {
-    font-size: 15px;
+    color: var(--color-ink);
+    font-size: 14px;
     font-weight: 600;
-
-    color: #334155;
 }
 
-
-/* =========================
-   Input
-   ========================= */
-
+.inputbox input,
 #form1 input {
     width: 100%;
-    height: 40px;
-
-    padding: 8px 12px;
-
-    border: 1px solid #cbd5e1;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbd3df;
     border-radius: 7px;
-
-    font-size: 15px;
-
-    outline: none;
+    background: #fff;
 }
 
-
-/* =========================
-   Input Focus
-   ========================= */
-
+.inputbox input:focus,
 #form1 input:focus {
-    border-color: #4f46e5;
-
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    border-color: var(--color-brand);
+    outline: 3px solid rgba(36, 99, 235, 0.14);
 }
 
-
-/* =========================
-   Submit Button
-   ========================= */
-
+.submitbutton,
 .sub {
-    align-self: center;
-
-    margin-top: 15px;
-
-    padding: 11px 35px;
-
-    background-color: #4f46e5;
-    color: white;
-
-    border: none;
+    min-height: 44px;
+    justify-self: center;
+    padding: 10px 28px;
+    border: 0;
     border-radius: 7px;
-
-    font-size: 16px;
-    font-weight: 600;
-
+    color: #fff;
+    background: var(--color-brand);
+    font-size: 15px;
+    font-weight: 700;
     cursor: pointer;
+    transition: background-color 0.2s ease;
 }
 
-
-/* =========================
-   Button Hover
-   ========================= */
-
+.submitbutton:hover,
 .sub:hover {
-    background-color: #4338ca;
+    background: var(--color-brand-dark);
+}
+
+.loginbox a {
+    color: var(--color-brand-dark);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.loginbox a:hover {
+    text-decoration: underline;
+}
+
+#loginMessage {
+    min-height: 1.5em;
+    margin: 0;
+    color: #b42318;
+}
+
+.head {
+    text-align: center;
+}
+
+#form1 .sub {
+    margin-top: 6px;
+}
+
+@media (max-width: 520px) {
+    .page,
+    .signpage {
+        align-items: flex-start;
+        padding: 22px 14px;
+    }
+
+    .loginbox,
+    .pagebox {
+        padding: 24px 20px;
+    }
 }

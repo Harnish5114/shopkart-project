@@ -1,107 +1,61 @@
-console.log("product.js loaded");
-
 const urlParams = new URLSearchParams(window.location.search);
-
 const productId = urlParams.get("id");
 
-console.log("Product ID:", productId);
-
-
-async function loadProducts() {
+async function loadProductDetails() {
 
     try {
 
         const response = await fetch("http://localhost:3000/product");
+        if (!response.ok) {
+            throw new Error("Unable to load product details.");
+        }
 
         const products = await response.json();
-
-        console.log(products);
-
-
-        // Find product using our own id
-        const product = products.find(
-            item => item.id == productId
-        );
-
-
-        // Product not found
+        const product = products.find(item => Number(item.id) === Number(productId));
         if (!product) {
-            document.body.innerHTML = "<h2>Product not found</h2>";
+            document.getElementById("productName").textContent = "Product not found";
             return;
         }
 
-
-        // =========================
-        // PRODUCT IMAGE
-        // =========================
-
-        document.getElementById("productImage").src =
-            product.image;
-
-
-        // =========================
-        // PRODUCT NAME
-        // =========================
-
-        document.getElementById("productName").textContent =
-            product.name;
-
-
-        // =========================
-        // PRICE
-        // =========================
-
-        document.getElementById("productPrice").textContent =
-            "₹" + product.price;
-
-
-        // =========================
-        // ORIGINAL PRICE
-        // =========================
-
+        const image = document.getElementById("productImage");
+        image.src = String(product.image || "").replaceAll("\\", "/");
+        image.alt = product.name || "Product";
+        document.getElementById("productName").textContent = product.name || "Product";
+        document.getElementById("productPrice").textContent = `₹${product.price}`;
         document.getElementById("originalPrice").textContent =
-            "₹" + product.originalPrice;
-
-
-        // =========================
-        // DISCOUNT
-        // =========================
-
+            product.originalPrice ? `₹${product.originalPrice}` : "";
         document.getElementById("discount").textContent =
-            product.discount + "% OFF";
-
-
-        // =========================
-        // DESCRIPTION
-        // =========================
-
+            product.discount ? `${product.discount}% OFF` : "";
+        document.getElementById("productRating").textContent =
+            product.rating ? `Rating: ${product.rating} ⭐` : "";
         document.getElementById("productDescription").textContent =
-            product.name + " from " +
-            product.subcategory + " category.";
+            `${product.name || "This product"} from ${product.subcategory || product.category || "our store"}.`;
 
+        const features = [
+            `Category: ${product.category || "Not specified"}`,
+            `Subcategory: ${product.subcategory || "Not specified"}`,
+            `Rating: ${product.rating || "Not rated"}`,
+            `Stock: ${product.stock ?? "Not specified"}`,
+            `Discount: ${product.discount ?? 0}%`
+        ];
+        const featureList = document.getElementById("productFeatures");
+        featureList.replaceChildren();
+        features.forEach(feature => {
+            const item = document.createElement("li");
+            item.textContent = feature;
+            featureList.appendChild(item);
+        });
 
-        // =========================
-        // PRODUCT FEATURES
-        // =========================
-
-        document.getElementById("productFeatures").innerHTML = `
-            <li>Category: ${product.category}</li>
-            <li>Subcategory: ${product.subcategory}</li>
-            <li>Rating: ${product.rating} ⭐</li>
-            <li>Stock: ${product.stock}</li>
-            <li>Discount: ${product.discount}%</li>
-        `;
-
+        document.getElementById("addToWishlist").dataset.productId = product.id;
 
     } catch (error) {
-
         console.error("Error loading product:", error);
-
+        document.getElementById("productName").textContent =
+            error.message || "Unable to load product details.";
     }
 }
 
-
-loadProducts();
+loadProductDetails();
 
 async function addProductToCart(redirectToCheckout) {
     const token = localStorage.getItem("token");

@@ -1,163 +1,271 @@
+
 console.log("hello everyone");
 
-async function topproduct() {
+// =====================================
+// 1. REUSABLE PRODUCT CARD FUNCTION
+// =====================================
 
-    const response = await fetch("http://localhost:3000/product");
+function createProductCard(product) {
 
-    const products = await response.json();
+    return `
+        <div class="product_class" data-product-id="${product.id}">
 
-    console.log(products);
-
-    const topProducts = products.filter(
-        product => product.isTopPick === true
-    );
-
-    if (topProducts.length === 0) {
-        document.getElementById("topPicks").innerHTML =
-            "<h2>Products not found</h2>";
-        return;
-    }
-
-    const topPicks = document.getElementById("topPicks");
-
-    topProducts.forEach(product => {
-
-        topPicks.innerHTML += `
-            <div class="product_class" data-product-id="${product.id}">
-
-                <a href="product-detail.html?id=${product.id}">
-                    <img 
-                        src="${product.image.replaceAll("\\", "/")}" 
-                        alt="${product.name}">
-                </a>
-
-                <h3>${product.name}</h3>
-
-                <p>₹${product.price}</p>
-
-                <button class="add-cart" data-product-id="${product.id}">Add to Cart</button>
-                <button> buy now </button>
-
-            </div>
-        `;
-
-    });
-}
-
-
-async function dealsproduct() {
-
-    const response = await fetch("http://localhost:3000/product");
-
-    const products = await response.json();
-
-    console.log(products);
-
-    const dealProducts = products.filter(
-        product => product.isDeal === true
-    );
-
-    if (dealProducts.length === 0) {
-        document.getElementById("deals").innerHTML =
-            "<h2>Products not found</h2>";
-        return;
-    }
-
-    const dealPicks = document.getElementById("deals");
-
-    dealProducts.forEach(product => {
-
-        dealPicks.innerHTML += `
-            <div class="product_class" data-product-id="${product.id}">
-
-                <a href="product-detail.html?id=${product.id}">
-                    <img 
-                        src="${product.image.replaceAll("\\", "/")}" 
-                        alt="${product.name}">
-                </a>
-
-                <h3>${product.name}</h3>
-
-                <p>₹${product.price}</p>
-
-                <button class="add-cart" data-product-id="${product.id}">Add to Cart</button>
-                <button> buy now </button>
-
-            </div>
-        `;
-
-    });
-}
-
-async function recommendedproduct() {
-
-    const response = await fetch("http://localhost:3000/product");
-
-    const products = await response.json();
-
-    const recommendedProducts = products.filter(
-        product => product.isRecommended === true
-    );
-
-    if (recommendedProducts.length === 0) {
-        document.getElementById("recommendedProducts").innerHTML =
-            "<h2>Products not found</h2>";
-        return;
-    }
-
-    const container = document.getElementById("recommendedProducts");
-
-    recommendedProducts.forEach(product => {
-
-        container.innerHTML += `
-            <div class="product_class" data-product-id="${product.id}">
+            <div class="product-image-wrapper">
 
                 <a href="product-detail.html?id=${product.id}">
                     <img
-                        src="${product.image}"
+                        src="${product.image.replaceAll("\\", "/")}"
                         alt="${product.name}">
                 </a>
 
-                <h3>${product.name}</h3>
-
-                <p>₹${product.price}</p>
-
-                <button class="add-cart" data-product-id="${product.id}">Add to Cart</button>
-                <button> buy now </button>
+                <button
+                    type="button"
+                    class="add-wishlist"
+                    data-product-id="${product.id}"
+                    title="Add to Wishlist">
+                    ♡
+                </button>
 
             </div>
-        `;
 
-    });
+            <h3>${product.name}</h3>
+
+            <p>₹${product.price}</p>
+
+            <button
+                class="add-cart"
+                data-product-id="${product.id}">
+                Add to Cart
+            </button>
+
+            <button
+                class="buy-now"
+                data-product-id="${product.id}">
+                Buy Now
+            </button>
+
+        </div>
+    `;
 }
+
+// =====================================
+// 2. REUSABLE PRODUCT DISPLAY FUNCTION
+// =====================================
+
+async function displayProducts(containerId, filterFunction) {
+
+    const container = document.getElementById(containerId);
+
+    if (!container) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch("http://localhost:3000/product");
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch products");
+        }
+
+        const products = await response.json();
+
+        const filteredProducts = products.filter(filterFunction);
+
+        if (filteredProducts.length === 0) {
+
+            container.innerHTML = "<h2>Products not found</h2>";
+            return;
+
+        }
+
+        container.innerHTML = filteredProducts
+            .map(product => createProductCard(product))
+            .join("");
+
+    } catch (error) {
+
+        console.error("Error displaying products:", error);
+
+        container.innerHTML = "<h2>Unable to load products</h2>";
+
+    }
+
+}
+
+// =====================================
+// 3. TOP PRODUCTS
+// =====================================
+
+async function topproduct() {
+
+    await displayProducts(
+        "topPicks",
+        product => product.isTopPick === true
+    );
+
+}
+
+// =====================================
+// 4. DEAL PRODUCTS
+// =====================================
+
+async function dealsproduct() {
+
+    await displayProducts(
+        "deals",
+        product => product.isDeal === true
+    );
+
+}
+
+// =====================================
+// 5. RECOMMENDED PRODUCTS
+// =====================================
+
+async function recommendedproduct() {
+
+    await displayProducts(
+        "recommendedProducts",
+        product => product.isRecommended === true
+    );
+
+}
+
+// =====================================
+// 6. MEN PRODUCTS
+// =====================================
+
+async function menproduct() {
+
+    await displayProducts(
+        "menProducts",
+        product =>
+            product.category === "Clothing" &&
+            product.subcategory === "Men"
+    );
+
+}
+
+// =====================================
+// 7. WOMEN PRODUCTS
+// =====================================
+
+async function womenproduct() {
+
+    await displayProducts(
+        "womenProducts",
+        product =>
+            product.category === "Clothing" &&
+            product.subcategory === "Women"
+    );
+
+}
+
+// =====================================
+// 8. KIDS PRODUCTS
+// =====================================
+
+async function kidsproduct() {
+
+    await displayProducts(
+        "kidProducts",
+        product =>
+            product.category === "Clothing" &&
+            product.subcategory === "Kids"
+    );
+
+}
+
+// =====================================
+// 9. ELECTRONICS PRODUCTS
+// =====================================
+
+async function electronicsproduct() {
+
+    await displayProducts(
+        "ElectronicsProduct",
+        product => product.category === "Electronics"
+    );
+
+}
+
+// =====================================
+// 10. FOOTWEAR PRODUCTS
+// =====================================
+
+async function footwearproduct() {
+
+    await displayProducts(
+        "FootProducts",
+        product => product.category === "Footwear"
+    );
+
+}
+
+// =====================================
+// 11. GAMING PRODUCTS
+// =====================================
+
+async function gamingproduct() {
+
+    await displayProducts(
+        "GamingProducts",
+        product => product.category === "Gaming"
+    );
+
+}
+
+// =====================================
+// 12. CALL PRODUCT FUNCTIONS
+// =====================================
 
 recommendedproduct();
 
 topproduct();
+
 dealsproduct();
 
-//const cartButtons = document.querySelectorAll(".add-cart");
+menproduct();
+
+womenproduct();
+
+kidsproduct();
+
+electronicsproduct();
+
+footwearproduct();
+
+gamingproduct();
+
+// =====================================
+// 13. ADD TO CART AND BUY NOW
+// =====================================
 
 document.addEventListener("click", async function (event) {
 
     const button = event.target.closest("button");
+
     if (!button) {
         return;
     }
 
-    const isBuyNow = button.textContent.trim().toLowerCase() === "buy now";
+    const isBuyNow = button.classList.contains("buy-now");
+
     if (!button.classList.contains("add-cart") && !isBuyNow) {
         return;
     }
 
-    const productCard = button.closest(".product_class");
-    const productId = button.dataset.productId ||
-        (productCard && productCard.dataset.productId);
+    const productId = button.dataset.productId;
+
     const token = localStorage.getItem("token");
 
     if (!token) {
+
         alert("Please login before adding products to your cart.");
+
         return;
+
     }
 
     console.log("Product ID:", productId);
@@ -169,6 +277,7 @@ document.addEventListener("click", async function (event) {
         }
 
         const response = await fetch("http://localhost:3000/cart", {
+
             method: "POST",
 
             headers: {
@@ -179,6 +288,7 @@ document.addEventListener("click", async function (event) {
             body: JSON.stringify({
                 productId: productId
             })
+
         });
 
         const result = await response.json();
@@ -186,10 +296,12 @@ document.addEventListener("click", async function (event) {
         console.log("Server response:", result);
 
         if (response.ok && isBuyNow) {
-            window.location.href = `checkout.html?productId=${encodeURIComponent(productId)}`;
+
+            window.location.href =
+                `checkout.html?productId=${encodeURIComponent(productId)}`;
+
         } else if (response.ok) {
 
-            // Redirect to cart after successfully adding
             window.location.href = "cart.html";
 
         } else {
@@ -208,403 +320,68 @@ document.addEventListener("click", async function (event) {
 
 });
 
-async function menproduct() {
 
-    const response = await fetch("http://localhost:3000/product");
+document.addEventListener("click", async function(event) {
 
-    const products = await response.json();
+    // 1. Find the Wishlist button that was clicked
+    const wishlistButton = event.target.closest(".add-wishlist");
 
-    console.log(products);
+    // 2. Ignore clicks that are not on a Wishlist button
+    if (!wishlistButton) return;
 
+    event.preventDefault();
 
-    // Filter only Men's products
-    const menProducts = products.filter(
-    product =>
-        product.category === "Clothing" &&
-        product.subcategory === "Men"
-    );
+    // 3. Check whether the user is logged in
+    const token = localStorage.getItem("token");
 
-
-    // If no products found
-    if (menProducts.length === 0) {
-
-        document.getElementById("menProducts").innerHTML =
-            "<h2>Products not found</h2>";
-
+    if (!token) {
+        alert("Please login to add products to your wishlist.");
+        window.location.href = "login.html";
         return;
     }
 
+    // 4. Get the product ID from the clicked button
+    const productId = wishlistButton.dataset.productId;
 
-    // Get the container
-    const menproduct = document.getElementById("menProducts");
-
-
-    // Display Men's products
-    menProducts.forEach(product => {
-
-        menproduct.innerHTML += `
-
-            <div class="product_class">
-
-                <a href="product-detail.html?id=${product.id}">
-
-                    <img
-                        src="${product.image.replaceAll("\\", "/")}"
-                        alt="${product.name}"
-                    >
-
-                </a>
-
-                <h3>${product.name}</h3>
-
-                <p>₹${product.price}</p>
-
-                <button
-                    class="add-cart"
-                    data-product-id="${product.id}"
-                >
-                    Add to Cart
-                </button>
-
-                <button>Buy Now</button>
-
-            </div>
-
-        `;
-
-    });
-}
-
-menproduct();
-
-async function womenproduct() {
-
-    const response = await fetch("http://localhost:3000/product");
-
-    const products = await response.json();
-
-    console.log(products);
-
-
-    const womenProducts = products.filter(
-        product =>
-            product.category === "Clothing" &&
-            product.subcategory === "Women"
-    );
-
-
-    if (womenProducts.length === 0) {
-
-        document.getElementById("womenProducts").innerHTML =
-            "<h2>Products not found</h2>";
-
+    if (!productId) {
+        console.error("Product ID is missing.");
         return;
     }
 
+    console.log("Product ID:", productId);
 
-    const womenContainer =
-        document.getElementById("womenProducts");
+    // 5. Send the product ID to the backend
+    try {
 
+        const response = await fetch("http://localhost:3000/wishlist", {
+            method: "POST",
 
-    womenProducts.forEach(product => {
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": token
+            },
 
-        womenContainer.innerHTML += `
+            body: JSON.stringify({
+                productId: productId
+            })
+        });
 
-            <div class="product_class">
+        const result = await response.json();
 
-                <a href="product-detail.html?id=${product.id}">
+        // 6. Check whether the product was added successfully
+        if (response.ok) {
+            alert("Product added to wishlist");
+            console.log("Wishlist response:", result);
+        } else {
+            alert(result.message || "Failed to add product to wishlist");
+            console.error("Wishlist error:", result);
+        }
 
-                    <img
-                        src="${product.image.replaceAll("\\", "/")}"
-                        alt="${product.name}"
-                    >
+    } catch (error) {
 
-                </a>
+        console.error("Wishlist error:", error);
+        alert("Something went wrong. Please try again.");
 
-                <h3>${product.name}</h3>
-
-                <p>₹${product.price}</p>
-
-                <button
-                    class="add-cart"
-                    data-product-id="${product.id}"
-                >
-                    Add to Cart
-                </button>
-
-                <button>
-                    Buy Now
-                </button>
-
-            </div>
-
-        `;
-
-    });
-
-}
-
-womenproduct();
-
-async function kidsproduct() {
-
-    const response = await fetch("http://localhost:3000/product");
-
-    const products = await response.json();
-
-    console.log(products);
-
-
-    // Get only Kids clothing products
-    const kidProducts = products.filter(
-        product =>
-            product.category === "Clothing" &&
-            product.subcategory === "Kids"
-    );
-
-
-    // If no products found
-    if (kidProducts.length === 0) {
-
-        document.getElementById("kidProducts").innerHTML =
-            "<h2>Products not found</h2>";
-
-        return;
     }
 
-
-    // Get container
-    const kidContainer =
-        document.getElementById("kidProducts");
-
-
-    // Display products
-    kidProducts.forEach(product => {
-
-        kidContainer.innerHTML += `
-
-            <div class="product_class">
-
-                <a href="product-detail.html?id=${product.id}">
-
-                    <img
-                        src="${product.image.replaceAll("\\", "/")}"
-                        alt="${product.name}"
-                    >
-
-                </a>
-
-                <h3>${product.name}</h3>
-
-                <p>₹${product.price}</p>
-
-                <button
-                    class="add-cart"
-                    data-product-id="${product.id}"
-                >
-                    Add to Cart
-                </button>
-
-                <button>
-                    Buy Now
-                </button>
-
-            </div>
-
-        `;
-
-    });
-
-}
-
-
-kidsproduct();
-
-async function electronicsproduct() {
-
-    const response = await fetch("http://localhost:3000/product");
-
-    const products = await response.json();
-
-    console.log(products);
-
-    const electronicsProducts = products.filter(
-        product => product.category === "Electronics"
-    );
-
-    if (electronicsProducts.length === 0) {
-
-        document.getElementById("ElectronicsProduct").innerHTML =
-            "<h2>Products not found</h2>";
-
-        return;
-    }
-
-    const electronicsContainer =
-        document.getElementById("ElectronicsProduct");
-
-    electronicsProducts.forEach(product => {
-
-        electronicsContainer.innerHTML += `
-            <div class="product_class">
-
-                <a href="product-detail.html?id=${product.id}">
-
-                    <img
-                        src="${product.image.replaceAll("\\", "/")}"
-                        alt="${product.name}"
-                    >
-
-                </a>
-
-                <h3>${product.name}</h3>
-
-                <p>₹${product.price}</p>
-
-                <button
-                    class="add-cart"
-                    data-product-id="${product.id}"
-                >
-                    Add to Cart
-                </button>
-
-                <button>Buy Now</button>
-
-            </div>
-        `;
-
-    });
-}
-
-electronicsproduct();
-
-async function footwearproduct() {
-
-    const response = await fetch("http://localhost:3000/product");
-
-    const products = await response.json();
-
-    console.log(products);
-
-
-    const footwearProducts = products.filter(
-        product => product.category === "Footwear"
-    );
-
-
-    if (footwearProducts.length === 0) {
-
-        document.getElementById("FootProducts").innerHTML =
-            "<h2>Products not found</h2>";
-
-        return;
-    }
-
-
-    const footwearContainer =
-        document.getElementById("FootProducts");
-
-
-    footwearProducts.forEach(product => {
-
-        footwearContainer.innerHTML += `
-
-            <div class="product_class">
-
-                <a href="product-detail.html?id=${product.id}">
-
-                    <img
-                        src="${product.image.replaceAll("\\", "/")}"
-                        alt="${product.name}"
-                    >
-
-                </a>
-
-                <h3>${product.name}</h3>
-
-                <p>₹${product.price}</p>
-
-                <button
-                    class="add-cart"
-                    data-product-id="${product.id}"
-                >
-                    Add to Cart
-                </button>
-
-                <button>Buy Now</button>
-
-            </div>
-
-        `;
-
-    });
-}
-
-
-footwearproduct();
-
-
-async function gamingproduct() {
-
-    const response = await fetch("http://localhost:3000/product");
-
-    const products = await response.json();
-
-    console.log(products);
-
-
-    const gamingProducts = products.filter(
-        product => product.category === "Gaming"
-    );
-
-
-    if (gamingProducts.length === 0) {
-
-        document.getElementById("GamingProducts").innerHTML =
-            "<h2>Products not found</h2>";
-
-        return;
-    }
-
-
-    const gamingContainer =
-        document.getElementById("GamingProducts");
-
-
-    gamingProducts.forEach(product => {
-
-        gamingContainer.innerHTML += `
-
-            <div class="product_class">
-
-                <a href="product-detail.html?id=${product.id}">
-
-                    <img
-                        src="${product.image.replaceAll("\\", "/")}"
-                        alt="${product.name}"
-                    >
-
-                </a>
-
-                <h3>${product.name}</h3>
-
-                <p>₹${product.price}</p>
-
-                <button
-                    class="add-cart"
-                    data-product-id="${product.id}"
-                >
-                    Add to Cart
-                </button>
-
-                <button>Buy Now</button>
-
-            </div>
-
-        `;
-
-    });
-}
-
-
-gamingproduct();
+});

@@ -11,45 +11,15 @@
 
     <link rel="stylesheet" href="style.css">
 
+    <script src="site-header.js" defer></script>
+    <script src="Feature.js" defer></script>
+    <script src="profile.js" defer></script>
+    <script src="displayproduct.js" defer></script>
     <script src="products.js" defer></script>
 </head>
 
 <body>
-
-    <!-- =========================
-         HEADER
-    ========================== -->
-
-    <header>
-
-        <h1>Shopkart</h1>
-
-        <div class="navigation">
-
-            <div class="searchbox">
-
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="Search for product">
-
-                <button id="searchbtn">🔍</button>
-
-            </div>
-
-            <a href="index.html">Home</a>
-
-            <a href="Myorder.html">My Order</a>
-
-            <a href="Account.html">Account</a>
-
-            <a href="cart.html">🛒 Cart</a>
-
-            <a href="signup.html">Signup</a>
-
-        </div>
-
-    </header>
+    <header id="siteHeader"></header>
 
 
     <!-- =========================
@@ -74,7 +44,13 @@
 
         <div class="product-detail-info">
 
+            <div class="product-name-section">
             <h2 id="productName"></h2>
+
+            <button id="addToWishlist" class="add-wishlist" type="button" title="Add to Wishlist">
+                ♡
+            </button>
+        </div>
 
 
             <!-- Price -->

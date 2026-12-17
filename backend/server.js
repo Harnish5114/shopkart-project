@@ -53,6 +53,7 @@ const cart = db.collection("cart");
 const product = db.collection("realproduct");
 const addressdb = db.collection("address");
 const orders = db.collection("orders");
+const wishlist = db.collection("wishlist");
 
 
 // ==========================
@@ -208,14 +209,97 @@ app.post("/login", async (req, res) => {
 // PROFILE
 // ==========================
 
-app.get("/profile", authenticateToken, (req, res) => {
+app.get("/profile", authenticateToken,async (req, res) => {
 
-    res.json({
-        message: "Profile accessed",
-        userId: req.user.userId
+    const user = await users.findOne({
+
+    _id: new ObjectId(req.user.userId),
+    
     });
 
+    if(user){
+    res.json({
+        message: "Profile accessed",
+        userId: req.user.userId,
+         name: user.name,
+        email: user.email,
+        dob: user.dob
+       
+    });
+    }else{
+        res.status(404).json({
+            message:"User not found"
+        });
+    }
+
+    
 });
+
+
+app.put("/profile", authenticateToken, async (req, res) => {
+   
+    console.log("PUT PROFILE ROUTE IS WORKING");
+    const { name, email, dob } = req.body;
+    const userId = req.user.userId;
+
+    try {
+
+        if (!name || !email || !dob) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+
+        const existingUser = await users.findOne({
+            email: email,
+            _id: { $ne: new ObjectId(userId) }
+        });
+
+        if (existingUser) {
+            return res.status(409).json({
+                message: "Email is already registered"
+            });
+        }
+
+        const updateResult = await users.updateOne(
+            { _id: new ObjectId(userId) },
+            {
+                $set: {
+                    name: name,
+                    email: email,
+                    dob: dob
+                }
+            }
+        );
+
+        if (updateResult.matchedCount === 0) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Profile updated successfully"
+        });
+
+    } catch (error) {
+
+        console.error("Profile update error:", error);
+
+        res.status(500).json({
+            message: "Failed to update profile"
+        });
+
+    }
+
+    console.log("PUT /profile ROUTE REGISTERED");
+
+});
+
+
+
+
+
 
 
 // ==========================
@@ -773,9 +857,290 @@ app.post("/orders", authenticateToken, async (req, res) => {
 });
 
 
+/* ================================
+   WISHLIST UNIQUE INDEX
+================================ */
+
+// Run once after connecting to MongoDB
+wishlist.createIndex(
+    { userId: 1, productId: 1 },
+    { unique: true }
+);
+
+/* ================================
+   GET WISHLIST PRODUCTS
+================================ */
+
+app.get("/wishlist", authenticateToken, async (req, res) => {
+
+    try {
+
+        // Get logged-in user's ID
+        const userId = String(req.user.userId);
+
+        // Find wishlist items of this user
+        const wishlistItems = await wishlist.find({
+            userId
+        }).toArray();
+
+        // Find complete product details
+        const productsInWishlist = await Promise.all(
+
+            wishlistItems.map(async (item) => {
+
+                return await product.findOne({
+                    id: Number(item.productId)
+                });
+
+            })
+
+        );
+
+        // Remove missing products
+        const validProducts = productsInWishlist.filter(Boolean);
+
+        return res.status(200).json(validProducts);
+
+    } catch (error) {
+
+        console.error("Get Wishlist Error:", error);
+
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+
+    }
+
+});
+
+/* ================================
+   POST PRODUCT TO WISHLIST
+================================ */
+
+app.post("/wishlist", authenticateToken, async (req, res) => {
+
+    try {
+
+        // Get product ID from frontend
+        const productId = Number(req.body.productId);
+
+        // Get logged-in user ID
+        const userId = String(req.user.userId);
+
+        // Validate product ID
+        if (!Number.isInteger(productId) || productId < 1) {
+
+            return res.status(400).json({
+                message: "Invalid product ID"
+            });
+
+        }
+
+        // Check whether product exists
+        const productExists = await product.findOne({
+            id: productId
+        });
+
+        if (!productExists) {
+
+            return res.status(404).json({
+                message: "Product not found"
+            });
+
+        }
+
+        // Check duplicate wishlist product
+        const alreadyAdded = await wishlist.findOne({
+            userId,
+            productId
+        });
+
+        if (alreadyAdded) {
+
+            return res.status(409).json({
+                message: "Product already exists in wishlist"
+            });
+
+        }
+
+        // Insert product into wishlist
+        const result = await wishlist.insertOne({
+
+            userId,
+            productId,
+            createdAt: new Date()
+
+        });
+
+        return res.status(201).json({
+
+            message: "Product added to wishlist",
+            wishlistId: result.insertedId
+
+        });
+
+    } catch (error) {
+
+        console.error("Add Wishlist Error:", error);
+
+        // Handle duplicate key error
+        if (error.code === 11000) {
+
+            return res.status(409).json({
+                message: "Product already exists in wishlist"
+            });
+
+        }
+
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+
+    }
+
+});
+
+/* ================================
+   DELETE PRODUCT FROM WISHLIST
+================================ */
+
+app.delete("/wishlist/:id", authenticateToken, async (req, res) => {
+
+    try {
+
+        // Get product ID from URL
+        const productId = Number(req.params.id);
+
+        // Get logged-in user ID
+        const userId = String(req.user.userId);
+
+        // Validate product ID
+        if (!Number.isInteger(productId) || productId < 1) {
+
+            return res.status(400).json({
+                message: "Invalid product ID"
+            });
+
+        }
+
+        // Delete only this user's wishlist product
+        const result = await wishlist.deleteOne({
+
+            userId,
+            productId
+
+        });
+
+        // Check whether product was deleted
+        if (result.deletedCount === 0) {
+
+            return res.status(404).json({
+                message: "Wishlist product not found"
+            });
+
+        }
+
+        return res.status(200).json({
+
+            message: "Product removed from wishlist"
+
+        });
+
+    } catch (error) {
+
+        console.error("Delete Wishlist Error:", error);
+
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+
+    }
+
+});
+
+
+// ==========================
+// CHANGE PASSWORD
+// ==========================
+
+app.put("/change-password", authenticateToken, async (req, res) => {
+
+    try {
+
+        const { currentPassword, newPassword } = req.body;
+
+        // Check required fields
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({
+                message: "All password fields are required"
+            });
+        }
+
+        // Validate new password
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                message: "New password must contain at least 8 characters"
+            });
+        }
+
+        // Get logged-in user
+        const userId = req.user.userId;
+
+        const user = await users.findOne({
+            _id: new ObjectId(userId)
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        // Verify current password
+        const passwordMatch = await bcrypt.compare(
+            currentPassword,
+            user.password
+        );
+
+        if (!passwordMatch) {
+            return res.status(400).json({
+                message: "Current password is incorrect"
+            });
+        }
+
+        // Hash new password
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        // Update MongoDB
+        await users.updateOne(
+            { _id: new ObjectId(userId) },
+            {
+                $set: {
+                    password: hashedPassword
+                }
+            }
+        );
+
+        return res.status(200).json({
+            message: "Password changed successfully"
+        });
+
+    } catch (error) {
+
+        console.error("Change password error:", error);
+
+        return res.status(500).json({
+            message: "Failed to change password"
+        });
+
+    }
+
+});
+
 // ==========================
 // START SERVER
 // ==========================
+console.log("PUT /profile ROUTE REGISTERED");
 
 async function startServer() {
 
